@@ -1,0 +1,100 @@
+{
+  "theme": "LIGHT",
+  "archetype": "3_PASTEL_AND_SOFT_MIXED_WITH_NEO_BRUTALISM",
+  "vibe": "Approachable, tactile, focused, engaging, structured, and modern.",
+  "reasoning": "For an educational AI chat application spanning K-12 to College prep, the interface needs to be approachable but not overly childish. Mixing soft pastels (Archetype 3) with hard black borders and neo-brutalist solid shadows creates a 'tactile' environment that encourages interaction and reduces cognitive load, avoiding the standard 'sterile tech' look.",
+  "colors": {
+    "background": {
+      "primary": "#FAFAFA",
+      "secondary": "#F0FDF4",
+      "tertiary": "#FEF9C3",
+      "sidebar": "#FAFAFA"
+    },
+    "surface": {
+      "card": "#FFFFFF",
+      "chat_bubble_user": "#DBEAFE",
+      "chat_bubble_ai_claude": "#FCE7F3",
+      "chat_bubble_ai_gpt": "#FEF9C3"
+    },
+    "text": {
+      "primary": "#09090B",
+      "secondary": "#52525B",
+      "accent": "#2563EB",
+      "placeholder": "#A1A1AA"
+    },
+    "accents": {
+      "border": "#09090B",
+      "primary_btn": "#3B82F6",
+      "primary_btn_hover": "#2563EB",
+      "secondary_btn": "#FDBA74",
+      "danger": "#EF4444",
+      "success": "#22C55E"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Outfit, sans-serif",
+      "body": "Figtree, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#09090B]",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#09090B]",
+      "h3": "text-xl sm:text-2xl font-semibold text-[#09090B]",
+      "h4": "text-lg sm:text-xl font-semibold text-[#09090B]",
+      "body": "text-base font-normal leading-relaxed text-[#52525B]",
+      "small": "text-sm font-medium text-[#52525B]",
+      "overline": "text-xs font-bold uppercase tracking-[0.2em] text-[#09090B]"
+    }
+  },
+  "layout_and_spacing": {
+    "spacing_scale": "Generous spacing. Use p-4 to p-8 for cards, p-8 to p-16 for main sections. gap-4 to gap-8 in flex/grid layouts.",
+    "border_radius": "Subtle rounded corners (rounded-xl, rounded-2xl) combined with hard thick borders.",
+    "grid_strategy": "Use the 'Control Room' grid for dashboards and 'Bento' grid for features. Tight gaps (gap-6).",
+    "shadows": "Neo-Brutalist Solid Shadows: shadow-[4px_4px_0px_0px_rgba(9,9,9,1)]. No soft ambient shadows."
+  },
+  "component_guidelines": {
+    "cards": "bg-white border-2 border-[#09090B] rounded-xl shadow-[4px_4px_0px_0px_rgba(9,9,9,1)] transition-transform duration-200",
+    "buttons": "border-2 border-[#09090B] rounded-lg shadow-[4px_4px_0px_0px_rgba(9,9,9,1)] active:translate-y-[4px] active:translate-x-[4px] active:shadow-none hover:bg-opacity-90 font-bold px-6 py-3 transition-all",
+    "inputs": "bg-white border-2 border-[#09090B] rounded-lg px-4 py-3 focus:outline-none focus:ring-0 focus:border-[#3B82F6] placeholder:text-[#A1A1AA] text-[#09090B]",
+    "chat_interface": "Use clear sender differentiation. User messages align right, AI aligns left. Use distinct pastel backgrounds for different AI models (e.g. Claude = pinkish, GPT = yellowish).",
+    "navigation": "Top header with sticky positioning. Glassmorphism is banned for this neo-brutalist theme; use solid white background with a border-b-2 border-black."
+  },
+  "motion_and_interactions": {
+    "hover_states": "Buttons and interactive cards must 'press down' (translate-y-1 translate-x-1) and lose their solid shadow to simulate a physical button press.",
+    "page_transitions": "Keep snappy and functional. Minimal fade-ins.",
+    "chat_messages": "New messages should appear with a slight slide-up and fade-in animation (duration-200)."
+  },
+  "accessibility": {
+    "contrast": "Extremely high contrast due to black borders and text on light/pastel backgrounds.",
+    "focus": "All interactive elements must have focus-visible:ring-4 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
+    "motion": "Respect prefers-reduced-motion for the chat animations."
+  },
+  "icons": {
+    "library": "lucide-react",
+    "style": "Use bold/thick stroke widths (strokeWidth={2.5}) to match the neo-brutalist thick borders."
+  },
+  "image_urls": {
+    "auth_background": {
+      "url": "https://images.unsplash.com/photo-1767473907132-9e52351d023a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzZ8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMGdlb21ldHJ5JTIwcGFzdGVsJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NzY4NTYxOTB8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Abstract pastel geometry to be used as a subtle background pattern for login/register screens."
+    },
+    "ai_avatar_tutor": {
+      "url": "https://images.unsplash.com/photo-1657642119697-6a70dc74c03d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDF8MHwxfHNlYXJjaHwxfHxyb2JvdCUyMGN1dGUlMjBhdmF0YXIlMjAzZHxlbnwwfHx8fDE3NzY4NTYxOTF8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Cute robot avatar to be used as the profile picture for the AI tutors in the chat interface."
+    },
+    "student_profile": {
+      "url": "https://images.unsplash.com/photo-1601348952780-d58c09dc0d4a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHwyfHxjb2xsZWdlJTIwc3R1ZGVudCUyMHN0dWR5aW5nJTIwbGFwdG9wJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzc2ODU2MTc5fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Default student avatar for the user profile."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Build a Neo-Brutalist inspired Educational UI. This means: use heavy 2px black borders on ALL cards, inputs, buttons, and sidebars.",
+    "Do NOT use generic soft drop-shadows (shadow-lg, shadow-md). Use the strict solid shadow utility defined: shadow-[4px_4px_0px_0px_rgba(9,9,9,1)].",
+    "On button hover/active states, the element should translate X and Y by 4px and the shadow should disappear to simulate a mechanical click.",
+    "For the Model Comparison view (Claude vs GPT), place them side-by-side or in distinct tabs, utilizing different pastel background tints for their respective chat bubbles to instantly communicate which model is responding.",
+    "Header must have selectors for Education Level (K-12, College) and Subject (Math, Science). Use Shadcn Select but style it with thick borders.",
+    "Do not use generic Inter font. Apply 'Outfit' for headings and 'Figtree' for body text via Google Fonts.",
+    "Ensure the layout feels 'Bento-like'—dense, modular, and compartmentalized by thick black lines."
+  ]
+}
