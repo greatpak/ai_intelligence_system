@@ -44,6 +44,10 @@ class MoodleLoginInput(BaseModel):
     password: str
 
 
+class MoodleTokenLoginInput(BaseModel):
+    token: str = Field(min_length=10)
+
+
 class LocalLoginInput(BaseModel):
     email: str
     password: str
@@ -189,6 +193,65 @@ async def moodle_login(payload: MoodleLoginInput):
             await db.users.insert_one(user)
         except Exception:
             # collision on email - fall back to upsert
+            await db.users.update_one(
+                {"email": email.lower()},
+                {"$set": {k: v for k, v in user.items() if k != "id"}},
+                upsert=True,
+            )
+            user = await db.users.find_one({"email": email.lower()})
+
+    jwt_token = create_access_token(user["id"], user.get("email", ""))
+    return {"user": _public_user(user), "token": jwt_token}
+
+
+@api_router.post("/auth/moodle-token", response_model=AuthResponse)
+async def moodle_token_login(payload: MoodleTokenLoginInput):
+    """Authenticate with an existing Moodle Web Services token (paste-in flow)."""
+    moodle_token = payload.token.strip()
+    try:
+        site_info = await mdl.get_site_info(moodle_token)
+    except mdl.MoodleError as e:
+        raise HTTPException(status_code=401, detail=f"Invalid Moodle token: {str(e)}")
+    if not site_info.get("userid"):
+        raise HTTPException(status_code=401, detail="Moodle token did not return a valid user")
+
+    moodle_userid = site_info.get("userid")
+    fullname = site_info.get("fullname") or site_info.get("username") or "Moodle User"
+    username = site_info.get("username") or "moodle_user"
+    email = site_info.get("useremail") or f"{username}@moodle.local"
+    site = site_info.get("siteurl") or os.environ.get("MOODLE_URL", "")
+    now = datetime.now(timezone.utc).isoformat()
+
+    user = await db.users.find_one({"moodle_userid": moodle_userid, "moodle_site": site})
+    if user:
+        await db.users.update_one(
+            {"id": user["id"]},
+            {"$set": {
+                "moodle_token": moodle_token,
+                "name": fullname,
+                "email": email.lower(),
+                "last_login_at": now,
+            }},
+        )
+        user = await db.users.find_one({"id": user["id"]})
+    else:
+        user = {
+            "id": str(uuid.uuid4()),
+            "email": email.lower(),
+            "name": fullname,
+            "role": "user",
+            "auth_provider": "moodle_token",
+            "moodle_userid": moodle_userid,
+            "moodle_username": username,
+            "moodle_site": site,
+            "moodle_token": moodle_token,
+            "moodle_fullname": fullname,
+            "created_at": now,
+            "last_login_at": now,
+        }
+        try:
+            await db.users.insert_one(user)
+        except Exception:
             await db.users.update_one(
                 {"email": email.lower()},
                 {"$set": {k: v for k, v in user.items() if k != "id"}},

@@ -35,6 +35,17 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const moodleTokenLogin = async (token) => {
+    try {
+      const { data } = await api.post("/auth/moodle-token", { token });
+      localStorage.setItem("auth_token", data.token);
+      setUser(data.user);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: formatApiErrorDetail(e.response?.data?.detail) || e.message };
+    }
+  };
+
   const localLogin = async (email, password) => {
     try {
       const { data } = await api.post("/auth/login", { email, password });
@@ -52,7 +63,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, moodleLogin, localLogin, logout }}>
+    <AuthContext.Provider value={{ user, loading, moodleLogin, moodleTokenLogin, localLogin, logout }}>
       {children}
     </AuthContext.Provider>
   );
