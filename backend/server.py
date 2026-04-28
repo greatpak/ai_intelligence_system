@@ -146,12 +146,16 @@ async def moodle_login(payload: MoodleLoginInput):
     """Authenticate against Moodle and mint a StuMan JWT."""
     try:
         tok = await mdl.get_token(payload.username, payload.password)
+    except mdl.MoodleUnreachable as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except mdl.MoodleError as e:
         raise HTTPException(status_code=401, detail=f"Moodle login failed: {str(e)}")
 
     moodle_token = tok["token"]
     try:
         site_info = await mdl.get_site_info(moodle_token)
+    except mdl.MoodleUnreachable as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except mdl.MoodleError as e:
         raise HTTPException(status_code=500, detail=f"Could not fetch Moodle site info: {str(e)}")
 
@@ -210,6 +214,8 @@ async def moodle_token_login(payload: MoodleTokenLoginInput):
     moodle_token = payload.token.strip()
     try:
         site_info = await mdl.get_site_info(moodle_token)
+    except mdl.MoodleUnreachable as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except mdl.MoodleError as e:
         raise HTTPException(status_code=401, detail=f"Invalid Moodle token: {str(e)}")
     if not site_info.get("userid"):

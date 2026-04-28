@@ -5,6 +5,7 @@ Auth: personal token obtained via /login/token.php using the user's Moodle
 username/password.
 """
 import os
+import asyncio
 import httpx
 from typing import Any, Dict, List, Optional
 
@@ -12,11 +13,38 @@ MOODLE_URL = os.environ.get("MOODLE_URL", "").rstrip("/")
 MOODLE_SERVICE = os.environ.get("MOODLE_SERVICE", "moodle_mobile_app")
 REST_PATH = "/webservice/rest/server.php"
 TOKEN_PATH = "/login/token.php"
-DEFAULT_TIMEOUT = 25.0
+
+# Tight timeouts so we fail fast; retry handles transient flakiness.
+HTTP_TIMEOUT = httpx.Timeout(connect=8.0, read=12.0, write=8.0, pool=8.0)
+MAX_RETRIES = 2
+RETRY_BACKOFF = 0.75  # seconds
 
 
 class MoodleError(Exception):
     pass
+
+
+class MoodleUnreachable(MoodleError):
+    """Network-level failure reaching Moodle (timeout, DNS, connection refused)."""
+
+
+async def _send(method: str, url: str, **kwargs):
+    """HTTP call with retry on connect/read timeouts and transport errors."""
+    last_exc: Optional[Exception] = None
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as c:
+                return await c.request(method, url, **kwargs)
+        except (httpx.ConnectTimeout, httpx.ReadTimeout, httpx.ConnectError, httpx.RemoteProtocolError) as e:
+            last_exc = e
+            if attempt < MAX_RETRIES:
+                await asyncio.sleep(RETRY_BACKOFF * (attempt + 1))
+                continue
+            raise MoodleUnreachable(
+                f"Moodle server is not responding ({type(e).__name__}). Please try again in a moment."
+            ) from e
+    # Should never reach here, but satisfy linters:
+    raise MoodleUnreachable(str(last_exc) if last_exc else "Unknown Moodle network error")
 
 
 async def get_token(username: str, password: str) -> Dict[str, Any]:
@@ -24,8 +52,7 @@ async def get_token(username: str, password: str) -> Dict[str, Any]:
     if not MOODLE_URL:
         raise MoodleError("MOODLE_URL is not configured")
     params = {"username": username, "password": password, "service": MOODLE_SERVICE}
-    async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT) as c:
-        r = await c.get(f"{MOODLE_URL}{TOKEN_PATH}", params=params)
+    r = await _send("GET", f"{MOODLE_URL}{TOKEN_PATH}", params=params)
     try:
         data = r.json()
     except Exception:
@@ -33,7 +60,7 @@ async def get_token(username: str, password: str) -> Dict[str, Any]:
     if "token" not in data:
         err = data.get("error") or data.get("errorcode") or "Unknown error"
         raise MoodleError(str(err))
-    return data  # {token, privatetoken}
+    return data
 
 
 async def ws_call(
@@ -64,8 +91,7 @@ async def ws_call(
         elif v is not None:
             data[k] = v
 
-    async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT) as c:
-        r = await c.post(f"{MOODLE_URL}{REST_PATH}", data=data)
+    r = await _send("POST", f"{MOODLE_URL}{REST_PATH}", data=data)
     try:
         parsed = r.json()
     except Exception:
